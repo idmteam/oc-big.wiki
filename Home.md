@@ -7,12 +7,12 @@
 
 # Features
  * Upload of large volume date (only limited by server’s storage space)
- * Chunking of data files into multiple parts to exceed browser’s upload limit of 4 GB
- * Support of multiple selection of files and queue processing
+  Support of multiple selection of files and queue processing
  * User-friendly drag & drop support
  * Data storage with unique filenames including study, event and subject context
+ * Chunking of data files into multiple parts to exceed browser’s upload limit of 4 GB 
  * Automatic compression and decompression for transfer (optional)
- * Not affected by !OpenClinica’s session timeout
+ * Not affected by OpenClinica’s session timeout
  * Easy to integrate in and configure through eCRFs
 
 # Installation Guide
@@ -20,27 +20,27 @@
 ## System Requirements
 The following system requirements represent the system configuration of our server. In general, it should also work with similar components.
 
- * Web server (e.g. Debian GNU/Linux 6.0)
- * OpenClinica 3.1.2 with requirements, e.g. PostreSQL, Tomcat (probably newer OpenClinica versions also working, but not tested yet)
+ * Web server (e.g. Debian GNU/Linux 7.x)
+ * OpenClinica 3.5. with requirements, e.g. PostreSQL, Tomcat (oldest version tested: 3.1.2)
  * Apache 2
  * PHP 5 (with PECL Zip 1.10.2)
  * Apache Tomcat Connector (mod_jk)
- * Web browser, tested with Firefox >19 and Google Chrome >26 (Last tested: Firefox 34.0.5, Chrome 39.0.2171.95m)
+ * Web browser, tested with Firefox >19 and Google Chrome >26 (Last tested: Firefox 34.0.5, Chrome 44.0.2403.130 m)
 
 ## Installation
 
 **Attention:**
-In the current version, OpenClinica has to be configured to be running through the Apache (Port 80) instead of Tomcat (Port 8080) to get OC-Big working. Since OC-Big has to be running in Apache, cross domain calls would be performed during communication with OpenClinica. These calls are usually forbidden by the browsers and cannot be executed. 
-The following manual assumes that OpenClinica should be also running through Apache and explains how this can be set up (step 3).
+Currently, OpenClinica has to be configured to be running through the Apache (Port 80) instead of Tomcat (Port 8080) to get OC-Big working. Since OC-Big is running in Apache, cross domain calls would be performed during communication with OpenClinica. These calls are usually forbidden by the browsers and cannot be executed. 
+The following installation manual assumes that OpenClinica should be also running through Apache and explains how this can be set up (step 3).
 
 
 ### 1. Install OpenClinica
 
-If not already done, install OpenClinica with all requirements. Installation guides for Linux/Windows can be found [here](https://docs.openclinica.com/installation). The following manual is based on a Linux (Debian) installation of !OpenClinica.
+If not already done, install OpenClinica with all requirements. Installation guides for Linux/Windows can be found [here](https://docs.openclinica.com/installation). The following manual is based on a Linux (Debian) installation of OpenClinica.
 
 ### 2. Install Apache
 
-Pointing the web browser to [http://localhost/](http://localhost/) takes us to the default apache page confirming that apache has been installed. If not, the command 
+Pointing the web browser to [http://localhost/](http://localhost/) takes us to the default Apache page confirming that Apache has been installed. If not, the command 
 
 `aptitude install apache2`
 
@@ -48,15 +48,15 @@ will catch apache2 from the debian packages and install it.
 
 ### 3. Install Apache Tomcat Connector
 
-As explained in the introduction, we now have to configure OpenClinica to be additionally running in Apache. For this we have to forward Apache calls on Port 80 to our OpenClinica location in Tomcat on Port 8080 via mod_jk. 
+As explained before, we now have to configure OpenClinica to be additionally accessible via Apache. For this, we have to forward Apache calls on Port 80 to our OpenClinica location in Tomcat on Port 8080 via mod_jk. 
 
 First we install mod_jk
 
 `aptitude install libapache2-mod-jk`
 
-After this, we configure the workers.properties file in _/etc/libapache2-mod-jk_. It should look like this:
-
-`workers.tomcat_home=/usr/share/tomcat7
+After this, we configure the _/etc/libapache2-mod-jk/workers.properties_ file. It should look like this:
+`
+workers.tomcat_home=/usr/share/tomcat7
 workers.java_home=/usr/lib/jvm/default-java
 ps=/
 worker.list=ajp13_worker
@@ -69,16 +69,16 @@ worker.loadbalancer.balance_workers=ajp13_worker`
 
 But, `workers.tomcat_home` and `workers.java_home` have to be adapted to your Tomcat/Java home directories.
 
-After this, we configure Tomcat in so far, that it will allow mod_jk calls. For this, we uncomment the following lines in Tomcat’s _server.xml_ in _/conf/_ of your Tomcat root folder:
+After this, we configure Tomcat in so far, that it will allow mod_jk calls. For this, we uncomment the following lines in Tomcat’s _/conf/server.xml_ of your Tomcat root folder:
 
 `<Connector port="8009" protocol="AJP/1.3" redirectPort="8443" />`
 
-In the next step, we have to load OpenClinica from Tomcat into Apache. For this, we modify the _jk.conf_ in _/etc/apache2/mods-available_ and add the following lines
+In the next step, we have to load OpenClinica from Tomcat into Apache. For this, we modify the _/etc/apache2/mods-available/jk.conf_ file and add the following lines
 
 `	JkMount /openclinica/* ajp13_worker
 	JkMountCopy All`
 
-In the first line our OpenClinica web app folder _/openclinica/_(adapt this line here, if you changed the name) and all its sub-content is released for Apache forwarding.
+In the first line, our OpenClinica web app folder _/openclinica/_ (adapt this line here, if you changed the name) and all its sub-content is released for Apache forwarding.
 The second lines says that this configuration should be automatically adapted to all (virtual)-hosts defined in Apache.
 
 Now, we just have to restart Apache and Tomcat. After this our OpenClinica installation should be available at [http://hostname/OpenClinica](http://hostname/OpenClinica). In addition, it should be still available at [http://hostname:8080/OpenClinica](http://hostname:8080/OpenClinica), but when accessing it this way, OC-Big might not work due to cross domain calls.
@@ -96,12 +96,12 @@ After this, a server restart must be done
 
 ### 5. Install PHP Zip Extension
 
-Zip functionality is not usually enabled with standard php installations. To check if the zip functionality is enabled, the _phpinfo()_ function can be used. PHP's zip functionality has to be enabled by 
+Zip functionality is not usually enabled with standard php installations. To check whether the zip functionality is enabled or not, the _phpinfo()_ function can be used. PHP's zip functionality has to be enabled by 
 
- # compiling php with the _--enable-zip_ option OR 
+ # compiling php with the `--enable-zip` option OR 
  # install it via PECL, e.g. install PECL, modify the _php.ini_ file and uncomment zip.so. 
 
-### 6. Extract oc-big-112.zip to a temporary folder
+### 6. Extract the OC-Big archive to a temporary folder
 
 The zip file contains the directories
  * bin: PHP modules
@@ -109,18 +109,18 @@ The zip file contains the directories
  * images: Images used in user interface
  * js: Used Javascript libraries
  * lib: Original source code of used projects and libraries
- * openclinica: !OpenClinica files including _OC-Big.xls_ as demo eCRF
+ * openclinica: OpenClinica files including _OC-Big.xls_ as demo eCRF
  * server: Server side PHP code to process transferred files
  * templates: HTML templates for client side
 
 
 ### 7. Copy contents on server
 
-Copy the complete content of oc-big-112.zip into a folder in your Apache's default document root directory (e.g /var/www/oc-big-112/).
+Copy the complete content of OC-Big archive into a folder in your Apache's default document root directory (e.g /var/www/oc-big-112/).
 
 ### 8. Set folder permissions
 
-In the directories _/server/php/_ and _/server/php/files/_ the transferred files are stored, so these directories need write permissions (777).
+In the directories _/server/php/_ and _/server/php/files/_ the transferred files are stored, so these directories need permissions (777).
 
 ### 9. Copy Pop-Up call script into your OpenClinica Tomcat folder
 
@@ -128,7 +128,7 @@ The script _/openclinica/showImageUpload.js_ has to be copied into your OpenClin
 
 ### 10. Customize eCRF
 
-Open the /openclinica/OC-Big.xls sample eCRF and modify it. Here a sample integration for image upload into the eCRF is already available. An overview of the parameters, which can be generally set in the eCRF is given below.
+Open the _/openclinica/OC-Big.xls_ sample eCRF and modify it. Here a sample integration for image upload into the eCRF is already available. An overview of the parameters, which can be generally set in the eCRF is given below.
 
 ### 11. Install eCRF
 
@@ -143,9 +143,9 @@ OC-Big can be configured directly in the eCRF by modification of the upload butt
 
 You can modify the following parameters to adapt OC-Big to your needs:
 
- * **fileType:** Allowed file types for upload. Multiple types can be seperated by comma (e.g. jpg, png). *Note:* On changing this you currently also have to adapt the _content-type_ in the _download.php_ file to get downloads working as well.
- * **fileCount:** Maximum number of allows files.  
+ * **fileType:** Allowed file types for upload. Multiple types can be separated by comma (e.g. jpg, png). *Note:* On changing this you currently also have to adapt the _content-type_ in the _download.php_ file to get downloads working as well.
+ * **fileCount:** Maximum number of allowed files.  
  * **imgDefault:** Location of default image showed in the eCRF beside of the OC-Big button.
- * **apacheBD:** Name of the OC-Big instance, which is used. If your OC-Big code is in a folder named "oc-big-112" (as described in the manual), "oc-big-111" has to be set here.
- * **savePath:** Path where transferred files are finally stored. Note: On changing this you propbably also have to adapt the extraction of the filenames in _download.php_.
+ * **apacheBD:** Name of the OC-Big instance, which is used. If your OC-Big code is in a folder named "oc-big-112" (as described in the manual), "oc-big-112" has to be set here.
+ * **savePath:** Path where transferred files are finally stored. Note: On changing this you probably also have to adapt the extraction of the filenames in _download.php_.
  * **token:** Token to avoid calls of OC-Big from outside the eCRF. The token value in the eCRF and in _settings.php_ have to be the same. The longer this value, the lower the risk of unwanted OC-Big calls from outside. *Note:* Please change the token value before integration. 
